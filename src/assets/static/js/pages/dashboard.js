@@ -140,10 +140,15 @@ if (profileVisitEl) {
   const chartProfileVisit = new ApexCharts(profileVisitEl, optionsProfileVisit)
   chartProfileVisit.render()
 }
-var chartVisitorsProfile = new ApexCharts(
-  document.getElementById("chart-visitors-profile"),
-  optionsVisitorsProfile
-)
+// Only render the legacy Visitors Profile chart if its container still exists
+const visitorsProfileEl = document.getElementById("chart-visitors-profile")
+if (visitorsProfileEl) {
+  const chartVisitorsProfile = new ApexCharts(
+    visitorsProfileEl,
+    optionsVisitorsProfile
+  )
+  chartVisitorsProfile.render()
+}
 var chartEurope = new ApexCharts(
   document.querySelector("#chart-europe"),
   optionsEurope
@@ -165,4 +170,3 @@ chartIndonesia.render()
 chartAmerica.render()
 chartIndia.render()
 chartEurope.render()
-chartVisitorsProfile.render()

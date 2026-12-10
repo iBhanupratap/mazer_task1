@@ -1,8 +1,9 @@
 // Path to the static JSON file served by Vite from src/assets/static/
 const DATA_URL = '/assets/static/data/data.json';
 
-// Keep a reference to the ApexCharts instance so retries and theme changes stay clean
+// Keep references to ApexCharts instances so retries and theme changes stay clean
 let monthlyRevenueChart = null;
+let categoryDonutChart = null;
 let themeObserverStarted = false;
 
 /**
@@ -22,8 +23,8 @@ function createCurrencyFormatter(currency = 'USD') {
 }
 
 /**
- * Return theme-aware colors for ApexCharts text, grid lines, and tooltips.
- * @returns {{ isDark: boolean, foreColor: string, gridColor: string, tooltipTheme: string }}
+ * Return theme-aware colors for ApexCharts text, grid lines, card borders, and tooltips.
+ * @returns {{ isDark: boolean, foreColor: string, gridColor: string, cardBg: string, tooltipTheme: string }}
  */
 function getChartThemeColors() {
   const isDark = document.documentElement.getAttribute('data-bs-theme') === 'dark';
@@ -31,29 +32,55 @@ function getChartThemeColors() {
     isDark,
     foreColor: isDark ? '#c2c2d9' : '#607080',
     gridColor: isDark ? 'rgba(255, 255, 255, 0.1)' : '#e9ecef',
+    cardBg: isDark ? '#1e1e2d' : '#ffffff',
     tooltipTheme: isDark ? 'dark' : 'light',
   };
 }
 
 /**
- * Keep the Monthly Revenue & Profit chart synced when the user toggles light/dark mode.
+ * Keep rendered ApexCharts synced when the user toggles light/dark mode.
  */
 function observeThemeForCharts() {
   if (themeObserverStarted) return;
   themeObserverStarted = true;
 
   const observer = new MutationObserver(() => {
-    if (!monthlyRevenueChart) return;
-    const { foreColor, gridColor, tooltipTheme } = getChartThemeColors();
-    monthlyRevenueChart.updateOptions(
-      {
-        chart: { foreColor },
-        grid: { borderColor: gridColor },
-        tooltip: { theme: tooltipTheme },
-      },
-      false,
-      false
-    );
+    const { foreColor, gridColor, cardBg, tooltipTheme } = getChartThemeColors();
+
+    if (monthlyRevenueChart) {
+      monthlyRevenueChart.updateOptions(
+        {
+          chart: { foreColor },
+          grid: { borderColor: gridColor },
+          tooltip: { theme: tooltipTheme },
+        },
+        false,
+        false
+      );
+    }
+
+    if (categoryDonutChart) {
+      categoryDonutChart.updateOptions(
+        {
+          chart: { foreColor },
+          legend: { labels: { colors: foreColor } },
+          stroke: { colors: [cardBg] },
+          plotOptions: {
+            pie: {
+              donut: {
+                labels: {
+                  value: { color: foreColor },
+                  total: { color: foreColor },
+                },
+              },
+            },
+          },
+          tooltip: { theme: tooltipTheme },
+        },
+        false,
+        false
+      );
+    }
   });
 
   observer.observe(document.documentElement, {
@@ -242,14 +269,110 @@ export function renderMonthlyRevenueChart(monthlySales, meta = {}) {
 }
 
 /**
+ * Render the Sales by Category donut chart into #chart-sales-category using ApexCharts.
+ * @param {Array<{name: string, revenue: number}>} categories - Category breakdown from data.json.
+ * @param {object} [meta={}] - Optional `meta` object containing currency settings.
+ */
+export function renderCategoryDonutChart(categories, meta = {}) {
+  const chartEl = document.getElementById('chart-sales-category');
+  if (!chartEl || !Array.isArray(categories) || categories.length === 0) return;
+  if (typeof window.ApexCharts !== 'function') return;
+
+  // Destroy any existing chart instance before re-rendering (for example on Retry)
+  if (categoryDonutChart) {
+    categoryDonutChart.destroy();
+    categoryDonutChart = null;
+  }
+
+  const formatCurrency = createCurrencyFormatter(meta?.currency || 'USD');
+  const { foreColor, cardBg, tooltipTheme } = getChartThemeColors();
+
+  // Separate category names and revenue values for ApexCharts donut series
+  const labels = categories.map((item) => item.name);
+  const series = categories.map((item) => item.revenue);
+
+  const options = {
+    chart: {
+      type: 'donut',
+      width: '100%',
+      height: 320,
+      background: 'transparent',
+      fontFamily: 'inherit',
+      foreColor,
+    },
+    series,
+    labels,
+    colors: ['#0d9488', '#14b8a6', '#6366f1', '#f59e0b'],
+    stroke: {
+      width: 2,
+      colors: [cardBg],
+    },
+    dataLabels: {
+      enabled: true,
+      dropShadow: { enabled: false },
+    },
+    legend: {
+      position: 'bottom',
+      horizontalAlign: 'center',
+      labels: {
+        colors: foreColor,
+      },
+    },
+    plotOptions: {
+      pie: {
+        donut: {
+          size: '65%',
+          labels: {
+            show: true,
+            value: {
+              color: foreColor,
+              formatter: (value) => formatCurrency(Number(value)),
+            },
+            total: {
+              show: true,
+              label: 'Total',
+              color: foreColor,
+              formatter: (w) => {
+                const total = w.globals.seriesTotals.reduce((sum, val) => sum + val, 0);
+                return formatCurrency(total);
+              },
+            },
+          },
+        },
+      },
+    },
+    tooltip: {
+      theme: tooltipTheme,
+      y: {
+        formatter: (value) => formatCurrency(value),
+      },
+    },
+    responsive: [
+      {
+        breakpoint: 480,
+        options: {
+          chart: { height: 280 },
+          legend: { position: 'bottom' },
+        },
+      },
+    ],
+  };
+
+  categoryDonutChart = new window.ApexCharts(chartEl, options);
+  categoryDonutChart.render();
+  observeThemeForCharts();
+}
+
+/**
  * Main coordinator function called after dashboard JSON data finishes loading.
- * Subsequent steps will populate remaining charts and tables from this data object.
+ * Subsequent steps will populate remaining tables and widgets from this data object.
  * @param {object} data - Parsed JSON data from data.json.
  */
 export function initDashboard(data) {
   console.info('NovaCart dashboard data loaded successfully:', data);
   renderStatCards(data.stats, data.meta);
   renderMonthlyRevenueChart(data.monthlySales, data.meta);
+  renderCategoryDonutChart(data.categories, data.meta);
 }
 
 /**
