@@ -1,0 +1,354 @@
+{
+    "meta": {
+        "storeName": "NovaCart",
+        "currency": "USD",
+        "period": "Last 12 months"
+    },
+    "user": {
+        "name": "Bhanu",
+        "role": "Store Manager",
+        "handle": "@bhanu",
+        "avatar": "assets/compiled/jpg/1.jpg"
+    },
+    "stats": {
+        "totalRevenue": {
+            "value": 129500,
+            "change": 12.5
+        },
+        "totalOrders": {
+            "value": 1842,
+            "change": 8.2
+        },
+        "activeCustomers": {
+            "value": 936,
+            "change": 5.4
+        },
+        "monthlyGrowth": {
+            "value": 12.5,
+            "change": 2.1
+        }
+    },
+    "monthlySales": [
+        {
+            "month": "Jan",
+            "revenue": 7500,
+            "profit": 1800
+        },
+        {
+            "month": "Feb",
+            "revenue": 8000,
+            "profit": 1950
+        },
+        {
+            "month": "Mar",
+            "revenue": 8700,
+            "profit": 2150
+        },
+        {
+            "month": "Apr",
+            "revenue": 9400,
+            "profit": 2300
+        },
+        {
+            "month": "May",
+            "revenue": 10100,
+            "profit": 2500
+        },
+        {
+            "month": "Jun",
+            "revenue": 10700,
+            "profit": 2650
+        },
+        {
+            "month": "Jul",
+            "revenue": 11200,
+            "profit": 2800
+        },
+        {
+            "month": "Aug",
+            "revenue": 11700,
+            "profit": 2950
+        },
+        {
+            "month": "Sep",
+            "revenue": 12200,
+            "profit": 3100
+        },
+        {
+            "month": "Oct",
+            "revenue": 12700,
+            "profit": 3250
+        },
+        {
+            "month": "Nov",
+            "revenue": 13300,
+            "profit": 3400
+        },
+        {
+            "month": "Dec",
+            "revenue": 14000,
+            "profit": 3600
+        }
+    ],
+    "categories": [
+        {
+            "name": "Electronics",
+            "revenue": 54000
+        },
+        {
+            "name": "Apparel",
+            "revenue": 31500
+        },
+        {
+            "name": "Home & Living",
+            "revenue": 25900
+        },
+        {
+            "name": "Accessories",
+            "revenue": 18100
+        }
+    ],
+    "orders": [
+        {
+            "id": "ORD-1001",
+            "customer": "Aarav Mehta",
+            "product": "Wireless Headphones",
+            "category": "Electronics",
+            "amount": 129.0,
+            "status": "Completed",
+            "date": "2026-12-01"
+        },
+        {
+            "id": "ORD-1002",
+            "customer": "Priya Nair",
+            "product": "Cotton Hoodie",
+            "category": "Apparel",
+            "amount": 59.5,
+            "status": "Pending",
+            "date": "2026-12-01"
+        },
+        {
+            "id": "ORD-1003",
+            "customer": "Rohan Gupta",
+            "product": "Smart Watch",
+            "category": "Electronics",
+            "amount": 199.0,
+            "status": "Completed",
+            "date": "2026-12-02"
+        },
+        {
+            "id": "ORD-1004",
+            "customer": "Sneha Iyer",
+            "product": "Ceramic Vase Set",
+            "category": "Home & Living",
+            "amount": 45.0,
+            "status": "Cancelled",
+            "date": "2026-12-02"
+        },
+        {
+            "id": "ORD-1005",
+            "customer": "Vikram Singh",
+            "product": "Leather Wallet",
+            "category": "Accessories",
+            "amount": 35.0,
+            "status": "Completed",
+            "date": "2026-12-03"
+        },
+        {
+            "id": "ORD-1006",
+            "customer": "Ananya Rao",
+            "product": "Bluetooth Speaker",
+            "category": "Electronics",
+            "amount": 89.0,
+            "status": "Pending",
+            "date": "2026-12-03"
+        },
+        {
+            "id": "ORD-1007",
+            "customer": "Karan Patel",
+            "product": "Running Shoes",
+            "category": "Apparel",
+            "amount": 110.0,
+            "status": "Completed",
+            "date": "2026-12-04"
+        },
+        {
+            "id": "ORD-1008",
+            "customer": "Meera Joshi",
+            "product": "Table Lamp",
+            "category": "Home & Living",
+            "amount": 52.0,
+            "status": "Completed",
+            "date": "2026-12-05"
+        },
+        {
+            "id": "ORD-1009",
+            "customer": "Arjun Reddy",
+            "product": "Sunglasses",
+            "category": "Accessories",
+            "amount": 74.0,
+            "status": "Pending",
+            "date": "2026-12-05"
+        },
+        {
+            "id": "ORD-1010",
+            "customer": "Diya Kapoor",
+            "product": "Denim Jacket",
+            "category": "Apparel",
+            "amount": 98.0,
+            "status": "Completed",
+            "date": "2026-12-06"
+        },
+        {
+            "id": "ORD-1011",
+            "customer": "Imran Khan",
+            "product": "Wireless Headphones",
+            "category": "Electronics",
+            "amount": 129.0,
+            "status": "Cancelled",
+            "date": "2026-12-07"
+        },
+        {
+            "id": "ORD-1012",
+            "customer": "Pooja Shah",
+            "product": "Bedside Organizer",
+            "category": "Home & Living",
+            "amount": 28.0,
+            "status": "Completed",
+            "date": "2026-12-08"
+        }
+    ],
+    "products": [
+        {
+            "id": 1,
+            "name": "Wireless Headphones",
+            "category": "Electronics",
+            "price": 129.0,
+            "stock": 84,
+            "stockStatus": "In Stock",
+            "unitsSold": 412
+        },
+        {
+            "id": 2,
+            "name": "Smart Watch",
+            "category": "Electronics",
+            "price": 199.0,
+            "stock": 12,
+            "stockStatus": "Low Stock",
+            "unitsSold": 355
+        },
+        {
+            "id": 3,
+            "name": "Bluetooth Speaker",
+            "category": "Electronics",
+            "price": 89.0,
+            "stock": 0,
+            "stockStatus": "Out of Stock",
+            "unitsSold": 298
+        },
+        {
+            "id": 4,
+            "name": "Cotton Hoodie",
+            "category": "Apparel",
+            "price": 59.5,
+            "stock": 150,
+            "stockStatus": "In Stock",
+            "unitsSold": 276
+        },
+        {
+            "id": 5,
+            "name": "Running Shoes",
+            "category": "Apparel",
+            "price": 110.0,
+            "stock": 64,
+            "stockStatus": "In Stock",
+            "unitsSold": 231
+        },
+        {
+            "id": 6,
+            "name": "Table Lamp",
+            "category": "Home & Living",
+            "price": 52.0,
+            "stock": 9,
+            "stockStatus": "Low Stock",
+            "unitsSold": 187
+        },
+        {
+            "id": 7,
+            "name": "Leather Wallet",
+            "category": "Accessories",
+            "price": 35.0,
+            "stock": 210,
+            "stockStatus": "In Stock",
+            "unitsSold": 164
+        },
+        {
+            "id": 8,
+            "name": "Sunglasses",
+            "category": "Accessories",
+            "price": 74.0,
+            "stock": 41,
+            "stockStatus": "In Stock",
+            "unitsSold": 142
+        }
+    ],
+    "topProducts": [
+        {
+            "name": "Wireless Headphones",
+            "unitsSold": 412,
+            "revenue": 53148
+        },
+        {
+            "name": "Smart Watch",
+            "unitsSold": 355,
+            "revenue": 70645
+        },
+        {
+            "name": "Bluetooth Speaker",
+            "unitsSold": 298,
+            "revenue": 26522
+        },
+        {
+            "name": "Cotton Hoodie",
+            "unitsSold": 276,
+            "revenue": 16422
+        },
+        {
+            "name": "Running Shoes",
+            "unitsSold": 231,
+            "revenue": 25410
+        }
+    ],
+    "notifications": [
+        {
+            "id": 1,
+            "type": "order",
+            "message": "New order ORD-1012 received from Pooja Shah",
+            "time": "10 min ago"
+        },
+        {
+            "id": 2,
+            "type": "stock",
+            "message": "Smart Watch is running low on stock (12 left)",
+            "time": "1 hour ago"
+        },
+        {
+            "id": 3,
+            "type": "stock",
+            "message": "Bluetooth Speaker is out of stock",
+            "time": "3 hours ago"
+        },
+        {
+            "id": 4,
+            "type": "refund",
+            "message": "Order ORD-1011 was cancelled by the customer",
+            "time": "Yesterday"
+        },
+        {
+            "id": 5,
+            "type": "system",
+            "message": "Monthly sales report is ready",
+            "time": "2 days ago"
+        }
+    ]
+}
