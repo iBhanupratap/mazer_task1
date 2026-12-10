@@ -9,7 +9,7 @@
 
 {% block content %}
 <div class="page-heading">
-    <h3>Profile Statistics</h3>
+    <h3>NovaCart Sales Overview</h3>
 </div> 
 <div class="page-content">
     <!-- Status area for async dashboard data loading and error feedback -->
@@ -28,69 +28,77 @@
     <section class="row">
         <div class="col-12 col-lg-9">
             <div class="row">
+                <!-- KPI Card 1: Total Revenue -->
                 <div class="col-6 col-lg-3 col-md-6">
                     <div class="card">
                         <div class="card-body px-4 py-4-5">
                             <div class="row">
                                 <div class="col-md-4 col-lg-12 col-xl-12 col-xxl-5 d-flex justify-content-start ">
                                     <div class="stats-icon purple mb-2">
-                                        <i class="iconly-boldShow"></i>
+                                        <i class="iconly-boldWallet"></i>
                                     </div>
                                 </div>
                                 <div class="col-md-8 col-lg-12 col-xl-12 col-xxl-7">
-                                    <h6 class="text-muted font-semibold">Profile Views</h6>
-                                    <h6 class="font-extrabold mb-0">112.000</h6>
-                                </div>
-                            </div> 
-                        </div>
-                    </div>
-                </div>
-                <div class="col-6 col-lg-3 col-md-6">
-                    <div class="card"> 
-                        <div class="card-body px-4 py-4-5">
-                            <div class="row">
-                                <div class="col-md-4 col-lg-12 col-xl-12 col-xxl-5 d-flex justify-content-start ">
-                                    <div class="stats-icon blue mb-2">
-                                        <i class="iconly-boldProfile"></i>
-                                    </div>
-                                </div>
-                                <div class="col-md-8 col-lg-12 col-xl-12 col-xxl-7">
-                                    <h6 class="text-muted font-semibold">Followers</h6>
-                                    <h6 class="font-extrabold mb-0">183.000</h6>
+                                    <h6 class="text-muted font-semibold">Total Revenue</h6>
+                                    <h6 id="stat-total-revenue" class="font-extrabold mb-1">--</h6>
+                                    <span id="stat-total-revenue-change" class="badge bg-light-secondary">--</span>
                                 </div>
                             </div>
                         </div>
                     </div>
                 </div>
+                <!-- KPI Card 2: Total Orders -->
+                <div class="col-6 col-lg-3 col-md-6">
+                    <div class="card">
+                        <div class="card-body px-4 py-4-5">
+                            <div class="row">
+                                <div class="col-md-4 col-lg-12 col-xl-12 col-xxl-5 d-flex justify-content-start ">
+                                    <div class="stats-icon blue mb-2">
+                                        <i class="iconly-boldBag"></i>
+                                    </div>
+                                </div>
+                                <div class="col-md-8 col-lg-12 col-xl-12 col-xxl-7">
+                                    <h6 class="text-muted font-semibold">Total Orders</h6>
+                                    <h6 id="stat-total-orders" class="font-extrabold mb-1">--</h6>
+                                    <span id="stat-total-orders-change" class="badge bg-light-secondary">--</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- KPI Card 3: Active Customers -->
                 <div class="col-6 col-lg-3 col-md-6">
                     <div class="card">
                         <div class="card-body px-4 py-4-5">
                             <div class="row">
                                 <div class="col-md-4 col-lg-12 col-xl-12 col-xxl-5 d-flex justify-content-start ">
                                     <div class="stats-icon green mb-2">
-                                        <i class="iconly-boldAdd-User"></i>
+                                        <i class="iconly-boldUser1"></i>
                                     </div>
                                 </div>
                                 <div class="col-md-8 col-lg-12 col-xl-12 col-xxl-7">
-                                    <h6 class="text-muted font-semibold">Following</h6>
-                                    <h6 class="font-extrabold mb-0">80.000</h6>
+                                    <h6 class="text-muted font-semibold">Active Customers</h6>
+                                    <h6 id="stat-active-customers" class="font-extrabold mb-1">--</h6>
+                                    <span id="stat-active-customers-change" class="badge bg-light-secondary">--</span>
                                 </div>
                             </div>
                         </div>
                     </div>
                 </div>
+                <!-- KPI Card 4: Monthly Growth -->
                 <div class="col-6 col-lg-3 col-md-6">
                     <div class="card">
                         <div class="card-body px-4 py-4-5">
                             <div class="row">
                                 <div class="col-md-4 col-lg-12 col-xl-12 col-xxl-5 d-flex justify-content-start ">
                                     <div class="stats-icon red mb-2">
-                                        <i class="iconly-boldBookmark"></i>
+                                        <i class="iconly-boldChart"></i>
                                     </div>
                                 </div>
                                 <div class="col-md-8 col-lg-12 col-xl-12 col-xxl-7">
-                                    <h6 class="text-muted font-semibold">Saved Post</h6>
-                                    <h6 class="font-extrabold mb-0">112</h6>
+                                    <h6 class="text-muted font-semibold">Monthly Growth</h6>
+                                    <h6 id="stat-monthly-growth" class="font-extrabold mb-1">--</h6>
+                                    <span id="stat-monthly-growth-change" class="badge bg-light-secondary">--</span>
                                 </div>
                             </div>
                         </div>

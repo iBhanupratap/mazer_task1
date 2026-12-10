@@ -33,12 +33,84 @@ function setErrorState(message = '') {
 }
 
 /**
+ * Populate the 4 top KPI stat cards using stats and currency metadata from data.json.
+ * @param {object} stats - The `stats` object from data.json.
+ * @param {object} [meta={}] - Optional `meta` object containing currency settings.
+ */
+export function renderStatCards(stats, meta = {}) {
+  if (!stats) return;
+
+  const currency = meta?.currency || 'USD';
+  const formatCurrency = (value) =>
+    new Intl.NumberFormat('en-US', {
+      style: 'currency',
+      currency,
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 2,
+    }).format(value);
+
+  const formatNumber = (value) => new Intl.NumberFormat('en-US').format(value);
+  const formatPercent = (value) => `${Number(value).toFixed(1)}%`;
+
+  // Map each JSON stat key to its HTML element IDs and value formatter
+  const cards = [
+    {
+      key: 'totalRevenue',
+      valueId: 'stat-total-revenue',
+      changeId: 'stat-total-revenue-change',
+      format: formatCurrency,
+    },
+    {
+      key: 'totalOrders',
+      valueId: 'stat-total-orders',
+      changeId: 'stat-total-orders-change',
+      format: formatNumber,
+    },
+    {
+      key: 'activeCustomers',
+      valueId: 'stat-active-customers',
+      changeId: 'stat-active-customers-change',
+      format: formatNumber,
+    },
+    {
+      key: 'monthlyGrowth',
+      valueId: 'stat-monthly-growth',
+      changeId: 'stat-monthly-growth-change',
+      format: formatPercent,
+    },
+  ];
+
+  cards.forEach(({ key, valueId, changeId, format }) => {
+    const metric = stats[key];
+    if (!metric) return;
+
+    const valueEl = document.getElementById(valueId);
+    const changeEl = document.getElementById(changeId);
+
+    if (valueEl && typeof metric.value === 'number') {
+      valueEl.textContent = format(metric.value);
+    }
+
+    if (changeEl && typeof metric.change === 'number') {
+      const isPositive = metric.change >= 0;
+      const sign = isPositive ? '+' : '';
+      changeEl.textContent = `${sign}${metric.change.toFixed(1)}%`;
+
+      // Use green (success) for positive growth and red (danger) for negative change
+      changeEl.classList.remove('bg-light-secondary', 'bg-light-success', 'bg-light-danger');
+      changeEl.classList.add(isPositive ? 'bg-light-success' : 'bg-light-danger');
+    }
+  });
+}
+
+/**
  * Main coordinator function called after dashboard JSON data finishes loading.
- * Subsequent steps will populate KPI cards, charts, and tables from this data object.
+ * Subsequent steps will populate charts and tables from this data object.
  * @param {object} data - Parsed JSON data from data.json.
  */
 export function initDashboard(data) {
   console.info('NovaCart dashboard data loaded successfully:', data);
+  renderStatCards(data.stats, data.meta);
 }
 
 /**
