@@ -134,10 +134,12 @@ let optionsIndonesia = {
   colors: ["#dc3545"],
 }
 
-var chartProfileVisit = new ApexCharts(
-  document.querySelector("#chart-profile-visit"),
-  optionsProfileVisit
-)
+// Only render the legacy Profile Visit chart if its container still exists
+const profileVisitEl = document.querySelector("#chart-profile-visit")
+if (profileVisitEl) {
+  const chartProfileVisit = new ApexCharts(profileVisitEl, optionsProfileVisit)
+  chartProfileVisit.render()
+}
 var chartVisitorsProfile = new ApexCharts(
   document.getElementById("chart-visitors-profile"),
   optionsVisitorsProfile
@@ -163,5 +165,4 @@ chartIndonesia.render()
 chartAmerica.render()
 chartIndia.render()
 chartEurope.render()
-chartProfileVisit.render()
 chartVisitorsProfile.render()
