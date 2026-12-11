@@ -122,21 +122,23 @@
                     <div class="card">
                         <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-3">
                             <h4 class="mb-0">Recent Orders</h4>
-                            <!-- Reserved toolbar container for search, filters, and pagination -->
-                            <div id="orders-table-controls" class="d-flex flex-wrap align-items-center gap-2"></div>
+                            <!-- Live search toolbar container for the Recent Orders table -->
+                            <div id="orders-table-controls" class="d-flex flex-wrap align-items-center gap-2">
+                                <input type="search" id="orders-search-input" class="form-control form-control-sm" placeholder="Search orders..." aria-label="Search orders">
+                            </div>
                         </div>
                         <div class="card-body">
                             <div class="table-responsive">
                                 <table class="table table-hover mb-0">
                                     <thead>
                                         <tr>
-                                            <th>Order ID</th>
-                                            <th>Customer</th>
-                                            <th>Product</th>
-                                            <th>Category</th>
-                                            <th>Amount</th>
-                                            <th>Status</th>
-                                            <th>Date</th>
+                                            <th role="button" class="user-select-none text-nowrap" data-sort-key="id">Order ID <span class="sort-indicator text-muted ms-1" aria-hidden="true">↕</span></th>
+                                            <th role="button" class="user-select-none text-nowrap" data-sort-key="customer">Customer <span class="sort-indicator text-muted ms-1" aria-hidden="true">↕</span></th>
+                                            <th role="button" class="user-select-none text-nowrap" data-sort-key="product">Product <span class="sort-indicator text-muted ms-1" aria-hidden="true">↕</span></th>
+                                            <th role="button" class="user-select-none text-nowrap" data-sort-key="category">Category <span class="sort-indicator text-muted ms-1" aria-hidden="true">↕</span></th>
+                                            <th role="button" class="user-select-none text-nowrap" data-sort-key="amount">Amount <span class="sort-indicator text-muted ms-1" aria-hidden="true">↕</span></th>
+                                            <th role="button" class="user-select-none text-nowrap" data-sort-key="status">Status <span class="sort-indicator text-muted ms-1" aria-hidden="true">↕</span></th>
+                                            <th role="button" class="user-select-none text-nowrap" data-sort-key="date">Date <span class="sort-indicator text-muted ms-1" aria-hidden="true">↕</span></th>
                                         </tr>
                                     </thead>
                                     <tbody id="recent-orders-tbody"></tbody>

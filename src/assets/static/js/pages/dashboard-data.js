@@ -7,6 +7,16 @@ let monthlyRevenueChart = null;
 let categoryDonutChart = null;
 let themeObserverStarted = false;
 
+// State for searching and sorting the Recent Orders table
+const ordersTableState = {
+  allOrders: [],
+  meta: {},
+  searchQuery: '',
+  sortKey: '',
+  sortDirection: 'asc',
+};
+let ordersControlsBound = false;
+
 // Map order statuses to Bootstrap / Mazer badge classes
 const ORDER_STATUS_BADGES = {
   Completed: 'bg-light-success text-success',
@@ -394,26 +404,89 @@ export function renderCategoryDonutChart(categories, meta = {}) {
 }
 
 /**
- * Render order rows into #recent-orders-tbody using ES6 template literals.
- * @param {Array<object>} orders - Array of order objects from data.json.
- * @param {object} [meta={}] - Optional `meta` object containing currency settings.
+ * Filter orders by the active search query and sort by the active column.
+ * @returns {Array<object>} Filtered and sorted list of orders.
  */
-export function renderRecentOrdersTable(orders, meta = {}) {
+export function getFilteredAndSortedOrders() {
+  const query = ordersTableState.searchQuery.trim().toLowerCase();
+
+  // Match search text case-insensitively across Order ID, Customer, Product, and Category
+  const filtered = query
+    ? ordersTableState.allOrders.filter((order) =>
+        ['id', 'customer', 'product', 'category'].some((field) =>
+          String(order[field] ?? '').toLowerCase().includes(query)
+        )
+      )
+    : [...ordersTableState.allOrders];
+
+  const { sortKey, sortDirection } = ordersTableState;
+  if (!sortKey) return filtered;
+
+  const multiplier = sortDirection === 'asc' ? 1 : -1;
+
+  return filtered.sort((a, b) => {
+    const valueA = a[sortKey];
+    const valueB = b[sortKey];
+
+    // Sort numeric columns (such as amount) numerically
+    if (typeof valueA === 'number' && typeof valueB === 'number') {
+      return (valueA - valueB) * multiplier;
+    }
+
+    // Sort text and ISO date strings alphabetically
+    return String(valueA ?? '').localeCompare(String(valueB ?? '')) * multiplier;
+  });
+}
+
+/**
+ * Update sort indicator arrows (↕, ↑, ↓) in the Recent Orders table header.
+ */
+function updateSortIndicators() {
+  const sortHeaders = document.querySelectorAll('th[data-sort-key]');
+
+  sortHeaders.forEach((header) => {
+    const indicatorEl = header.querySelector('.sort-indicator');
+    const isActive = header.dataset.sortKey === ordersTableState.sortKey;
+
+    header.setAttribute(
+      'aria-sort',
+      isActive ? (ordersTableState.sortDirection === 'asc' ? 'ascending' : 'descending') : 'none'
+    );
+
+    if (!indicatorEl) return;
+
+    indicatorEl.classList.toggle('text-primary', isActive);
+    indicatorEl.classList.toggle('text-muted', !isActive);
+
+    if (!isActive) {
+      indicatorEl.textContent = '↕';
+    } else {
+      indicatorEl.textContent = ordersTableState.sortDirection === 'asc' ? '↑' : '↓';
+    }
+  });
+}
+
+/**
+ * Render the current filtered and sorted orders into #recent-orders-tbody.
+ */
+function renderFilteredOrdersRows() {
   const tbodyEl = document.getElementById('recent-orders-tbody');
   if (!tbodyEl) return;
 
-  if (!Array.isArray(orders) || orders.length === 0) {
+  const visibleOrders = getFilteredAndSortedOrders();
+
+  if (visibleOrders.length === 0) {
     tbodyEl.innerHTML = `
       <tr>
-        <td colspan="7" class="text-center text-muted py-4">No orders found.</td>
+        <td colspan="7" class="text-center text-muted py-4">No matching orders found.</td>
       </tr>
     `;
     return;
   }
 
-  const formatCurrency = createCurrencyFormatter(meta?.currency || 'USD');
+  const formatCurrency = createCurrencyFormatter(ordersTableState.meta?.currency || 'USD');
 
-  const rowsHtml = orders
+  const rowsHtml = visibleOrders
     .map((order) => {
       const badgeClass = ORDER_STATUS_BADGES[order.status] || 'bg-light-secondary text-secondary';
       const formattedAmount = typeof order.amount === 'number' ? formatCurrency(order.amount) : '--';
@@ -435,6 +508,57 @@ export function renderRecentOrdersTable(orders, meta = {}) {
     .join('');
 
   tbodyEl.innerHTML = rowsHtml;
+}
+
+/**
+ * Attach search input and sortable column click listeners once (safe across retries).
+ */
+function bindOrdersTableControls() {
+  if (ordersControlsBound) return;
+  ordersControlsBound = true;
+
+  const searchInput = document.getElementById('orders-search-input');
+  if (searchInput) {
+    ordersTableState.searchQuery = searchInput.value || '';
+    searchInput.addEventListener('input', (event) => {
+      ordersTableState.searchQuery = event.target.value;
+      renderFilteredOrdersRows();
+    });
+  }
+
+  const sortHeaders = document.querySelectorAll('th[data-sort-key]');
+  sortHeaders.forEach((header) => {
+    header.addEventListener('click', () => {
+      const clickedKey = header.dataset.sortKey;
+      if (!clickedKey) return;
+
+      // Toggle asc/desc when clicking the active column; otherwise start ascending
+      if (ordersTableState.sortKey === clickedKey) {
+        ordersTableState.sortDirection =
+          ordersTableState.sortDirection === 'asc' ? 'desc' : 'asc';
+      } else {
+        ordersTableState.sortKey = clickedKey;
+        ordersTableState.sortDirection = 'asc';
+      }
+
+      updateSortIndicators();
+      renderFilteredOrdersRows();
+    });
+  });
+}
+
+/**
+ * Store orders data, bind table controls once, and render rows into #recent-orders-tbody.
+ * @param {Array<object>} orders - Array of order objects from data.json.
+ * @param {object} [meta={}] - Optional `meta` object containing currency settings.
+ */
+export function renderRecentOrdersTable(orders, meta = {}) {
+  ordersTableState.allOrders = Array.isArray(orders) ? [...orders] : [];
+  ordersTableState.meta = meta || {};
+
+  bindOrdersTableControls();
+  updateSortIndicators();
+  renderFilteredOrdersRows();
 }
 
 /**
