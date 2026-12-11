@@ -1,136 +1,108 @@
-<h1 align="center">Mazer Dashboard</h1>
+# NovaCart — E-Commerce Sales & Admin Dashboard
 
-![Mazer Screenshot](https://user-images.githubusercontent.com/45036724/167523601-9d20fb17-1989-488f-b619-cb53c0db8898.png)
+A customized, data-driven e-commerce sales and store administration dashboard built on **Mazer UI**, **Bootstrap 5**, **Vite**, and **ApexCharts**. All KPI metrics, charts, orders, products, user profile details, and notifications are loaded dynamically from a central JSON data source (`src/assets/static/data/data.json`) using vanilla ES6 JavaScript modules, with full Light and Dark mode support.
 
-<p align="center">Mazer is an Admin Dashboard Template that can help you develop faster. Made with Bootstrap 5. No jQuery dependency.</p>
-<div align="center">
+---
 
-[![All Contributors](https://img.shields.io/github/contributors/zuramai/mazer)](https://github.com/zuramai/mazer/graphs/contributors)
-![GitHub last commit](https://img.shields.io/github/last-commit/zuramai/mazer.svg)
-![GitHub code size in bytes](https://img.shields.io/github/languages/code-size/zuramai/mazer)
-[![License](https://img.shields.io/github/license/zuramai/mazer.svg)](LICENSE)
+## Key Features
 
-</div>
+- **Dynamic KPI Summary Cards:** Displays **Total Revenue**, **Total Orders**, **Active Customers**, and **Monthly Growth** with currency/number formatting and color-coded percentage trend badges.
+- **Interactive ApexCharts Visualizations:**
+  - **Monthly Revenue & Profit** area chart (`#0d9488` Emerald Teal and `#6366f1` Indigo) with currency-formatted axes and tooltips.
+  - **Sales by Category** donut chart with responsive legends and total revenue readout.
+  - **Automatic Light/Dark Theme Sync:** Charts listen for `data-bs-theme` changes and update text, grid, border, and tooltip themes in real time.
+- **Recent Orders & Orders Management (`index.html` & `orders.html`):**
+  - Live search across Order ID, Customer, Product, and Category.
+  - Status (`Completed`, `Pending`, `Cancelled`) and Category (`Electronics`, `Apparel`, `Home & Living`, `Accessories`) dropdown filters.
+  - Clickable multi-column sorting (`↕`, `↑`, `↓`) and client-side pagination with item range counts.
+  - Compact order summary cards (**Total Orders**, **Completed Orders**, **Pending Orders**) on `orders.html`.
+- **Product Catalog (`products.html`):**
+  - Responsive Bootstrap 5 card grid displaying category badges, stock status badges (`In Stock`, `Low Stock`, `Out of Stock`), currency-formatted prices, stock counts, and units sold.
+  - Live product search plus Category and Stock Status filters.
+- **Store Manager & Insights Sidebar:**
+  - Dynamic **Store Manager** profile card (with automatic avatar fallback), **Top Products** leaderboard, and type-coded **Notifications** feed.
+- **Loading & Error Handling:**
+  - Non-blocking loading spinner banners and Bootstrap `alert-danger` error alerts with one-click **Retry** buttons across all data-driven pages.
 
-<p align="center">
-	<a href="http://zuramai.github.io/mazer/demo">Demo Page</a>&nbsp;&nbsp;&nbsp;
-	<a href="http://zuramai.github.io/mazer/docs">Documentation Page</a>&nbsp;&nbsp;&nbsp;
-	<a href="https://github.com/zuramai/mazer/blob/main/README_INDONESIAN.md">Indonesian README</a>&nbsp;&nbsp;&nbsp;
-</p>
+---
 
+## Tech Stack
 
-## Installation
+- **Templating & Markup:** HTML5, [Nunjucks](https://mozilla.github.io/nunjucks/) (`vite-plugin-nunjucks`)
+- **Styling & Theme:** SCSS (Sass), [Bootstrap 5.3](https://getbootstrap.com/), Bootstrap Icons, Iconly, Plus Jakarta Sans & Nunito typography, Light/Dark mode (`data-bs-theme`)
+- **JavaScript:** Vanilla ES6 Modules (`fetch`, `async/await`, `Intl.NumberFormat`, `MutationObserver`)
+- **Charts:** [ApexCharts](https://apexcharts.com/)
+- **Build Tooling:** [Vite 5](https://vitejs.dev/)
 
-### Using a ready-made built (recommended)
+---
 
-Download the latest release from the [releases page](https://github.com/zuramai/mazer/releases "releases page").
-Open the index HTML file and explore the source code.
+## Project Structure
 
-### Building yourself
-
-1. Clone the repository 
-```sh
-git clone https://github.com/zuramai/mazer
+```text
+├── package.json
+├── vite.config.js
+└── src/
+    ├── index.html                                  # Main NovaCart Sales Overview dashboard
+    ├── orders.html                                 # Dedicated Orders Management page
+    ├── products.html                               # Dedicated Product Catalog page
+    ├── sidebar-items.json                          # Sidebar navigation items (Dashboard, Orders, Products)
+    ├── layouts/
+    │   ├── master.html                             # Base HTML shell, Plus Jakarta Sans font, dark-mode scripts
+    │   └── sidebar.html                            # NovaCart sidebar header & light/dark toggle
+    ├── partials/
+    │   └── footer.html                             # Shared NovaCart footer
+    └── assets/
+        ├── scss/
+        │   ├── _variables.scss                     # Emerald Teal (#0d9488) primary theme & font variables
+        │   └── themes/dark/                        # Dark mode SCSS overrides
+        └── static/
+            ├── data/
+            │   └── data.json                       # Central store dataset (stats, sales, categories, orders, products)
+            └── js/
+                ├── helper/
+                │   └── store-helpers.js            # Shared fetch, status banners, currency & HTML-escape helpers
+                └── pages/
+                    ├── dashboard-data.js           # Dashboard KPI, chart, table, and widget renderers
+                    ├── orders-page.js              # Orders Management page logic
+                    └── products-page.js            # Product Catalog page logic
 ```
 
-2. Install dependencies
+---
+
+## Getting Started (Local Setup & Build)
+
+### Prerequisites
+
+- [Node.js](https://nodejs.org/) (v18+ recommended) and npm
+
+### 1. Install dependencies
+
 ```sh
-yarn install
-# OR
 npm install
 ```
 
-3. Run it locally
+### 2. Start the development server
+
 ```sh
 npm run dev
 ```
 
-4. Open `http://localhost:5173` in your browser
+Open `http://localhost:5173` in your browser to view the dashboard (`index.html`), **Orders** (`orders.html`), and **Products** (`products.html`).
 
-### Building with Docker
+### 3. Build for production
 
-- Clone the repository `git clone https://github.com/zuramai/mazer`
-- Make sure you have Docker installed and run:
-    - `docker build -t mazer-frontend .`
-    - `docker run -it -d -p 5173:80 --name mazer mazer-frontend`
-    - Open `http://localhost:5173`
-### Using CDN 
-Simple example using CDN from [jsdelivr.net](https://www.jsdelivr.com/).
-
-```html
-<!DOCTYPE html>
-<html lang="en">
-
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard - Mazer Admin Dashboard</title>
-
-    <link rel="shortcut icon" href="https://cdn.jsdelivr.net/gh/zuramai/mazer@docs/demo/assets/compiled/svg/favicon.svg" type="image/x-icon">
-
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/zuramai/mazer@docs/demo/assets/compiled/css/app.css">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/zuramai/mazer@docs/demo/assets/compiled/css/app-dark.css">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/zuramai/mazer@docs/demo/assets/compiled/css/iconly.css">
-</head>
-
-<body>
-    <script src="https://cdn.jsdelivr.net/gh/zuramai/mazer@docs/demo/assets/static/js/initTheme.js"></script>
-    <!-- Start content here -->
-
-    <!-- End content -->
-    <script src="https://cdn.jsdelivr.net/gh/zuramai/mazer@docs/demo/assets/static/js/components/dark.js"></script>
-    <script src="https://cdn.jsdelivr.net/gh/zuramai/mazer@docs/demo/assets/extensions/perfect-scrollbar/perfect-scrollbar.min.js"></script>
-
-    <script src="https://cdn.jsdelivr.net/gh/zuramai/mazer@docs/demo/assets/compiled/js/app.js"></script>
-
-    <!-- Need: Apexcharts -->
-    <script src="https://cdn.jsdelivr.net/gh/zuramai/mazer@docs/demo/assets/extensions/apexcharts/apexcharts.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/gh/zuramai/mazer@docs/demo/assets/static/js/pages/dashboard.js"></script>
-</body>
-
-</html>
+```sh
+npm run build
 ```
 
-#### CDN Prefix
+This compiles assets and outputs the production-ready static site into `dist/`. To preview the production build locally:
 
-You can use the url with a prefix like this:
-```
-https://cdn.jsdelivr.net/gh/zuramai/mazer@docs/demo
-```
-
-A simple example:
-```
-https://cdn.jsdelivr.net/gh/zuramai/mazer@docs/demo/assets/compiled/css/app.css
+```sh
+npm run preview
 ```
 
-## Community Mazer-based open sources
+---
 
-- [CodeIgniter 4](https://github.com/irsyadulibad/mazer-codeigniter) by [@irsyadulibad](https://github.com/irsyadulibad)
-- [Laravel Mazer Starter](https://github.com/billalxcode/laravel-mazer-starter) by [@billalxcode](https://github.com/billalxcode)
-- [Nuxt](https://github.com/fzn0x/mazer-nuxt) by [@fzn0x](https://github.com/fzn0x)
-- [React JS Component Library](https://github.com/fachryansyah/react-mazer-ui) by [@fachryansyah](https://github.com/fachryansyah/)
-- [Adonisjs 5](https://github.com/afman42/mazer-adonisjs) by [@afman42](https://github.com/afman42/)
-- [Django](https://github.com/bimbims125/mazer-django) by [@bimbims125](https://github.com/bimbims125/)
-- [Flask](https://github.com/antheiz/mazer-flask) by [@antheiz](https://github.com/antheiz/)
-- [Symfony 6.3 (Mazer 2.1.0)](https://github.com/TheoD02/mazer-symfony-6.3/tree/mazer-2.1.0) by [@theod02](ttps://github.com/TheoD02)
-- [Spring-Thymeleaf](https://github.com/deyhay-enterprise/spring-project-mazer-template) by [@hi-rullah](https://github.com/hi-rullah)
-- [Ruby on Rails](https://github.com/noesya/mazer-rails) by [@noesya](https://github.com/noesya)
-- [Yii2](https://github.com/anovsiradj/yii2-theme-mazer) by [@anovsiradj](https://github.com/anovsiradj)
-- [Next JS](https://github.com/dipras/next-mazer) by [@dipras](https://github.com/dipras)
-- Did you make in another framework or tools? Open up Pull Requests and put yours here! 😃
+## Credits
 
-## Contributing
-
-Please follow [Contributing Guide](./CONTRIBUTING.md) before contributing.
-
-## License
-
-Mazer is under [MIT License](./LICENSE).
-
-## Author
-
-Mazer is created by <a href="https://saugi.me">Saugi</a>.
-
-## Sponsors
-
-![zuramai's sponsors](https://raw.githubusercontent.com/zuramai/static/main/sponsors.svg)
+- Built on the open-source [Mazer Admin Dashboard](https://github.com/zuramai/mazer) template created by [Saugi](https://saugi.me), licensed under the [MIT License](./LICENSE).
