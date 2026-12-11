@@ -1,10 +1,128 @@
-{% set title = 'Orders' %}
+{% set title = 'Orders Management' %}
 {% set filename = 'orders.html' %}
 
 {% extends 'src/layouts/master.html' %}
 
+{% block styles %}
+<link rel="stylesheet" href="/assets/scss/iconly.scss">
+{% endblock %}
+
 {% block content %}
 <div class="page-heading">
-    <h3>Orders</h3>
+    <h3>Orders Management</h3>
 </div>
+<div class="page-content">
+    <!-- Loading and error status banners for async data fetching -->
+    <div id="orders-status" aria-live="polite">
+        <div id="orders-loading" class="d-none align-items-center gap-2 text-muted mb-3">
+            <div class="spinner-border spinner-border-sm text-primary" role="status" aria-hidden="true"></div>
+            <span>Loading orders data...</span>
+        </div>
+        <div id="orders-error" class="alert alert-danger d-none align-items-center justify-content-between gap-3 mb-3" role="alert">
+            <span id="orders-error-message">Unable to load orders data.</span>
+            <button type="button" id="orders-retry-btn" class="btn btn-sm btn-outline-danger flex-shrink-0">
+                Retry
+            </button>
+        </div>
+    </div>
+
+    <!-- 3 compact summary cards populated from data.orders -->
+    <section class="row">
+        <div class="col-12 col-md-4">
+            <div class="card">
+                <div class="card-body px-4 py-4-5">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="stats-icon blue">
+                            <i class="iconly-boldBag"></i>
+                        </div>
+                        <div>
+                            <h6 class="text-muted font-semibold">Total Orders</h6>
+                            <h5 id="orders-summary-total" class="font-extrabold mb-0">--</h5>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-md-4">
+            <div class="card">
+                <div class="card-body px-4 py-4-5">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="stats-icon green">
+                            <i class="iconly-boldTick-Square"></i>
+                        </div>
+                        <div>
+                            <h6 class="text-muted font-semibold">Completed Orders</h6>
+                            <h5 id="orders-summary-completed" class="font-extrabold mb-0">--</h5>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-md-4">
+            <div class="card">
+                <div class="card-body px-4 py-4-5">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="stats-icon purple">
+                            <i class="iconly-boldTime-Circle"></i>
+                        </div>
+                        <div>
+                            <h6 class="text-muted font-semibold">Pending Orders</h6>
+                            <h5 id="orders-summary-pending" class="font-extrabold mb-0">--</h5>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Full orders table card with search, filters, sorting, and pagination -->
+    <section class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-3">
+                    <h4 class="mb-0">All Orders</h4>
+                    <div id="orders-page-controls" class="d-flex flex-wrap align-items-center gap-2">
+                        <input type="search" id="orders-search-input" class="form-control form-control-sm w-auto" placeholder="Search orders..." aria-label="Search orders">
+                        <select id="orders-status-filter" class="form-select form-select-sm w-auto" aria-label="Filter orders by status">
+                            <option value="all">All Statuses</option>
+                            <option value="Completed">Completed</option>
+                            <option value="Pending">Pending</option>
+                            <option value="Cancelled">Cancelled</option>
+                        </select>
+                        <select id="orders-category-filter" class="form-select form-select-sm w-auto" aria-label="Filter orders by category">
+                            <option value="all">All Categories</option>
+                            <option value="Electronics">Electronics</option>
+                            <option value="Apparel">Apparel</option>
+                            <option value="Home &amp; Living">Home &amp; Living</option>
+                            <option value="Accessories">Accessories</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead>
+                                <tr>
+                                    <th role="button" class="user-select-none text-nowrap" data-sort-key="id">Order ID <span class="sort-indicator text-muted ms-1" aria-hidden="true">↕</span></th>
+                                    <th role="button" class="user-select-none text-nowrap" data-sort-key="customer">Customer <span class="sort-indicator text-muted ms-1" aria-hidden="true">↕</span></th>
+                                    <th role="button" class="user-select-none text-nowrap" data-sort-key="product">Product <span class="sort-indicator text-muted ms-1" aria-hidden="true">↕</span></th>
+                                    <th role="button" class="user-select-none text-nowrap" data-sort-key="category">Category <span class="sort-indicator text-muted ms-1" aria-hidden="true">↕</span></th>
+                                    <th role="button" class="user-select-none text-nowrap" data-sort-key="amount">Amount <span class="sort-indicator text-muted ms-1" aria-hidden="true">↕</span></th>
+                                    <th role="button" class="user-select-none text-nowrap" data-sort-key="status">Status <span class="sort-indicator text-muted ms-1" aria-hidden="true">↕</span></th>
+                                    <th role="button" class="user-select-none text-nowrap" data-sort-key="date">Date <span class="sort-indicator text-muted ms-1" aria-hidden="true">↕</span></th>
+                                </tr>
+                            </thead>
+                            <tbody id="orders-table-tbody"></tbody>
+                        </table>
+                    </div>
+                    <div id="orders-pagination" class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+{% endblock %}
+
+{% block js %}
+<script type="module" src="assets/static/js/pages/orders-page.js"></script>
 {% endblock %}

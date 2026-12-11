@@ -1,10 +1,61 @@
-{% set title = 'Products' %}
+{% set title = 'Product Catalog' %}
 {% set filename = 'products.html' %}
 
 {% extends 'src/layouts/master.html' %}
 
 {% block content %}
 <div class="page-heading">
-    <h3>Products</h3>
+    <h3>Product Catalog</h3>
 </div>
+<div class="page-content">
+    <!-- Loading and error status banners for async data fetching -->
+    <div id="products-status" aria-live="polite">
+        <div id="products-loading" class="d-none align-items-center gap-2 text-muted mb-3">
+            <div class="spinner-border spinner-border-sm text-primary" role="status" aria-hidden="true"></div>
+            <span>Loading product catalog...</span>
+        </div>
+        <div id="products-error" class="alert alert-danger d-none align-items-center justify-content-between gap-3 mb-3" role="alert">
+            <span id="products-error-message">Unable to load product catalog.</span>
+            <button type="button" id="products-retry-btn" class="btn btn-sm btn-outline-danger flex-shrink-0">
+                Retry
+            </button>
+        </div>
+    </div>
+
+    <!-- Search and filter bar card -->
+    <section class="row mb-4">
+        <div class="col-12">
+            <div class="card mb-0">
+                <div class="card-body d-flex flex-wrap align-items-center justify-content-between gap-3">
+                    <div class="d-flex flex-wrap align-items-center gap-2">
+                        <input type="search" id="products-search-input" class="form-control form-control-sm w-auto" placeholder="Search products..." aria-label="Search products">
+                        <select id="products-category-filter" class="form-select form-select-sm w-auto" aria-label="Filter products by category">
+                            <option value="all">All Categories</option>
+                            <option value="Electronics">Electronics</option>
+                            <option value="Apparel">Apparel</option>
+                            <option value="Home &amp; Living">Home &amp; Living</option>
+                            <option value="Accessories">Accessories</option>
+                        </select>
+                        <select id="products-stock-filter" class="form-select form-select-sm w-auto" aria-label="Filter products by stock status">
+                            <option value="all">All Stock Statuses</option>
+                            <option value="In Stock">In Stock</option>
+                            <option value="Low Stock">Low Stock</option>
+                            <option value="Out of Stock">Out of Stock</option>
+                        </select>
+                    </div>
+                    <small id="products-count" class="text-muted"></small>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Responsive Bootstrap 5 card grid populated from data.products -->
+    <section>
+        <div id="products-grid" class="row g-4"></div>
+    </section>
+</div>
+{% endblock %}
+
+{% block js %}
+<script type="module" src="assets/static/js/pages/products-page.js"></script>
 {% endblock %}
