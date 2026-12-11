@@ -1,4 +1,5 @@
 # NovaCart — E-Commerce Sales & Admin Dashboard
+**Live Demo:** [https://novacart-dashboard.onrender.com](https://novacart-dashboard.onrender.com)
 
 A customized, data-driven e-commerce sales and store administration dashboard built on **Mazer UI**, **Bootstrap 5**, **Vite**, and **ApexCharts**. All KPI metrics, charts, orders, products, user profile details, and notifications are loaded dynamically from a central JSON data source (`src/assets/static/data/data.json`) using vanilla ES6 JavaScript modules, with full Light and Dark mode support.
 
