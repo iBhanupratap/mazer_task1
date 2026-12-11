@@ -1,5 +1,6 @@
 // Path to the static JSON file served by Vite from src/assets/static/
 const DATA_URL = '/assets/static/data/data.json';
+const DEFAULT_USER_AVATAR = 'assets/static/images/faces/1.jpg';
 
 // Keep references to ApexCharts instances so retries and theme changes stay clean
 let monthlyRevenueChart = null;
@@ -11,6 +12,14 @@ const ORDER_STATUS_BADGES = {
   Completed: 'bg-light-success text-success',
   Pending: 'bg-light-warning text-warning',
   Cancelled: 'bg-light-danger text-danger',
+};
+
+// Map notification types to Bootstrap Icons and Mazer subtle badge classes
+const NOTIFICATION_STYLES = {
+  order: { icon: 'bi-bag-check-fill', badgeClass: 'bg-light-success text-success' },
+  stock: { icon: 'bi-exclamation-triangle-fill', badgeClass: 'bg-light-warning text-warning' },
+  refund: { icon: 'bi-x-circle-fill', badgeClass: 'bg-light-danger text-danger' },
+  system: { icon: 'bi-info-circle-fill', badgeClass: 'bg-light-primary text-primary' },
 };
 
 /**
@@ -429,8 +438,121 @@ export function renderRecentOrdersTable(orders, meta = {}) {
 }
 
 /**
+ * Populate the right-hand profile card with user name, handle, and avatar.
+ * Falls back to a local avatar image if user.avatar is missing or fails to load.
+ * @param {object} user - The `user` object from data.json.
+ */
+export function renderUserInfo(user) {
+  if (!user) return;
+
+  const nameEl = document.getElementById('user-name');
+  const handleEl = document.getElementById('user-handle');
+  const avatarEl = document.getElementById('user-avatar');
+
+  if (nameEl && user.name) {
+    nameEl.textContent = user.name;
+  }
+
+  if (handleEl && user.handle) {
+    handleEl.textContent = user.handle;
+  }
+
+  if (avatarEl) {
+    // Set an error fallback before updating src so broken image URLs fall back cleanly
+    avatarEl.onerror = () => {
+      avatarEl.onerror = null;
+      avatarEl.src = DEFAULT_USER_AVATAR;
+    };
+
+    avatarEl.src =
+      typeof user.avatar === 'string' && user.avatar.trim()
+        ? user.avatar
+        : DEFAULT_USER_AVATAR;
+
+    if (user.name) {
+      avatarEl.alt = `${user.name} avatar`;
+    }
+  }
+}
+
+/**
+ * Render the Top Products list into #top-products-list with units sold and revenue.
+ * @param {Array<{name: string, unitsSold: number, revenue: number}>} topProducts - Top products list.
+ * @param {object} [meta={}] - Optional `meta` object containing currency settings.
+ */
+export function renderTopProducts(topProducts, meta = {}) {
+  const listEl = document.getElementById('top-products-list');
+  if (!listEl) return;
+
+  if (!Array.isArray(topProducts) || topProducts.length === 0) {
+    listEl.innerHTML = '<p class="text-muted mb-0">No top products available.</p>';
+    return;
+  }
+
+  const formatCurrency = createCurrencyFormatter(meta?.currency || 'USD');
+  const formatNumber = (value) => new Intl.NumberFormat('en-US').format(value);
+
+  listEl.innerHTML = topProducts
+    .map((product, index) => {
+      const isLast = index === topProducts.length - 1;
+      const borderClass = isLast ? '' : 'pb-3 border-bottom border-secondary border-opacity-25';
+      const unitsText =
+        typeof product.unitsSold === 'number' ? `${formatNumber(product.unitsSold)} sold` : '--';
+      const revenueText =
+        typeof product.revenue === 'number' ? formatCurrency(product.revenue) : '--';
+
+      return `
+        <div class="d-flex justify-content-between align-items-center gap-2 ${borderClass}">
+          <div class="min-w-0">
+            <h6 class="mb-1 text-truncate">${escapeHtml(product.name)}</h6>
+            <small class="text-muted">${escapeHtml(unitsText)}</small>
+          </div>
+          <span class="fw-bold text-primary text-nowrap">${escapeHtml(revenueText)}</span>
+        </div>
+      `;
+    })
+    .join('');
+}
+
+/**
+ * Render store notifications into #notifications-list with type-based icons and timestamps.
+ * @param {Array<{id: number, type: string, message: string, time: string}>} notifications - Alerts list.
+ */
+export function renderNotifications(notifications) {
+  const listEl = document.getElementById('notifications-list');
+  if (!listEl) return;
+
+  if (!Array.isArray(notifications) || notifications.length === 0) {
+    listEl.innerHTML = '<p class="text-muted mb-0">No notifications right now.</p>';
+    return;
+  }
+
+  listEl.innerHTML = notifications
+    .map((item, index) => {
+      const style = NOTIFICATION_STYLES[item.type] || {
+        icon: 'bi-bell-fill',
+        badgeClass: 'bg-light-secondary text-secondary',
+      };
+      const isLast = index === notifications.length - 1;
+      const borderClass = isLast ? '' : 'pb-3 border-bottom border-secondary border-opacity-25';
+
+      return `
+        <div class="d-flex align-items-start gap-3 ${borderClass}">
+          <span class="badge ${style.badgeClass} d-inline-flex align-items-center justify-content-center p-2 flex-shrink-0" aria-hidden="true">
+            <i class="bi ${style.icon} fs-6"></i>
+          </span>
+          <div class="min-w-0">
+            <p class="mb-1 small fw-semibold">${escapeHtml(item.message)}</p>
+            <small class="text-muted">${escapeHtml(item.time)}</small>
+          </div>
+        </div>
+      `;
+    })
+    .join('');
+}
+
+/**
  * Main coordinator function called after dashboard JSON data finishes loading.
- * Subsequent steps will populate remaining widgets from this data object.
  * @param {object} data - Parsed JSON data from data.json.
  */
 export function initDashboard(data) {
@@ -439,6 +561,9 @@ export function initDashboard(data) {
   renderMonthlyRevenueChart(data.monthlySales, data.meta);
   renderCategoryDonutChart(data.categories, data.meta);
   renderRecentOrdersTable(data.orders, data.meta);
+  renderUserInfo(data.user);
+  renderTopProducts(data.topProducts, data.meta);
+  renderNotifications(data.notifications);
 }
 
 /**
