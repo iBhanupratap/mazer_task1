@@ -7,13 +7,17 @@ let monthlyRevenueChart = null;
 let categoryDonutChart = null;
 let themeObserverStarted = false;
 
-// State for searching and sorting the Recent Orders table
+// State for searching, filtering, sorting, and paginating the Recent Orders table
 const ordersTableState = {
   allOrders: [],
   meta: {},
   searchQuery: '',
+  statusFilter: 'all',
+  categoryFilter: 'all',
   sortKey: '',
   sortDirection: 'asc',
+  currentPage: 1,
+  pageSize: 5,
 };
 let ordersControlsBound = false;
 
@@ -404,22 +408,25 @@ export function renderCategoryDonutChart(categories, meta = {}) {
 }
 
 /**
- * Filter orders by the active search query and sort by the active column.
+ * Filter orders by search query, status, and category, then sort by the active column.
  * @returns {Array<object>} Filtered and sorted list of orders.
  */
 export function getFilteredAndSortedOrders() {
   const query = ordersTableState.searchQuery.trim().toLowerCase();
+  const { statusFilter, categoryFilter, sortKey, sortDirection } = ordersTableState;
 
-  // Match search text case-insensitively across Order ID, Customer, Product, and Category
-  const filtered = query
-    ? ordersTableState.allOrders.filter((order) =>
-        ['id', 'customer', 'product', 'category'].some((field) =>
-          String(order[field] ?? '').toLowerCase().includes(query)
-        )
-      )
-    : [...ordersTableState.allOrders];
+  // Match search text (Order ID, Customer, Product, Category) plus active dropdown filters
+  const filtered = ordersTableState.allOrders.filter((order) => {
+    const matchesSearch =
+      !query ||
+      ['id', 'customer', 'product', 'category'].some((field) =>
+        String(order[field] ?? '').toLowerCase().includes(query)
+      );
+    const matchesStatus = statusFilter === 'all' || order.status === statusFilter;
+    const matchesCategory = categoryFilter === 'all' || order.category === categoryFilter;
+    return matchesSearch && matchesStatus && matchesCategory;
+  });
 
-  const { sortKey, sortDirection } = ordersTableState;
   if (!sortKey) return filtered;
 
   const multiplier = sortDirection === 'asc' ? 1 : -1;
@@ -467,26 +474,93 @@ function updateSortIndicators() {
 }
 
 /**
- * Render the current filtered and sorted orders into #recent-orders-tbody.
+ * Render the item count summary and Bootstrap pagination buttons into #orders-pagination.
+ * @param {number} totalItems - Total matching orders after search and filters.
+ * @param {number} startIndex - Zero-based index of the first item on the current page.
+ * @param {number} visibleCount - Number of items displayed on the current page.
+ */
+function renderOrdersPagination(totalItems, startIndex, visibleCount) {
+  const paginationEl = document.getElementById('orders-pagination');
+  if (!paginationEl) return;
+
+  if (totalItems === 0) {
+    paginationEl.innerHTML = '<small class="text-muted">Showing 0 orders</small>';
+    return;
+  }
+
+  const totalPages = Math.max(1, Math.ceil(totalItems / ordersTableState.pageSize));
+  const { currentPage } = ordersTableState;
+  const startDisplay = startIndex + 1;
+  const endDisplay = startIndex + visibleCount;
+  const itemLabel = totalItems === 1 ? 'order' : 'orders';
+
+  const isFirstPage = currentPage <= 1;
+  const isLastPage = currentPage >= totalPages;
+
+  // Build numeric page buttons for pages 1..totalPages
+  const pageButtonsHtml = Array.from({ length: totalPages }, (_, index) => {
+    const pageNumber = index + 1;
+    const isActive = pageNumber === currentPage;
+
+    return `
+      <li class="page-item ${isActive ? 'active' : ''}">
+        <button type="button" class="page-link" data-page="${pageNumber}" ${isActive ? 'aria-current="page"' : ''}>
+          ${pageNumber}
+        </button>
+      </li>
+    `;
+  }).join('');
+
+  paginationEl.innerHTML = `
+    <small class="text-muted">Showing ${startDisplay}–${endDisplay} of ${totalItems} ${itemLabel}</small>
+    <nav aria-label="Recent orders pagination">
+      <ul class="pagination pagination-sm mb-0">
+        <li class="page-item ${isFirstPage ? 'disabled' : ''}">
+          <button type="button" class="page-link" data-page="${currentPage - 1}" ${isFirstPage ? 'disabled' : ''}>
+            Previous
+          </button>
+        </li>
+        ${pageButtonsHtml}
+        <li class="page-item ${isLastPage ? 'disabled' : ''}">
+          <button type="button" class="page-link" data-page="${currentPage + 1}" ${isLastPage ? 'disabled' : ''}>
+            Next
+          </button>
+        </li>
+      </ul>
+    </nav>
+  `;
+}
+
+/**
+ * Render the current page of filtered and sorted orders into #recent-orders-tbody.
  */
 function renderFilteredOrdersRows() {
   const tbodyEl = document.getElementById('recent-orders-tbody');
   if (!tbodyEl) return;
 
   const visibleOrders = getFilteredAndSortedOrders();
+  const totalItems = visibleOrders.length;
+  const totalPages = Math.max(1, Math.ceil(totalItems / ordersTableState.pageSize));
 
-  if (visibleOrders.length === 0) {
+  // Clamp currentPage so it never goes out of range when filters reduce results
+  ordersTableState.currentPage = Math.min(Math.max(1, ordersTableState.currentPage), totalPages);
+
+  if (totalItems === 0) {
     tbodyEl.innerHTML = `
       <tr>
         <td colspan="7" class="text-center text-muted py-4">No matching orders found.</td>
       </tr>
     `;
+    renderOrdersPagination(0, 0, 0);
     return;
   }
 
+  const startIndex = (ordersTableState.currentPage - 1) * ordersTableState.pageSize;
+  const pagedOrders = visibleOrders.slice(startIndex, startIndex + ordersTableState.pageSize);
+
   const formatCurrency = createCurrencyFormatter(ordersTableState.meta?.currency || 'USD');
 
-  const rowsHtml = visibleOrders
+  const rowsHtml = pagedOrders
     .map((order) => {
       const badgeClass = ORDER_STATUS_BADGES[order.status] || 'bg-light-secondary text-secondary';
       const formattedAmount = typeof order.amount === 'number' ? formatCurrency(order.amount) : '--';
@@ -508,10 +582,11 @@ function renderFilteredOrdersRows() {
     .join('');
 
   tbodyEl.innerHTML = rowsHtml;
+  renderOrdersPagination(totalItems, startIndex, pagedOrders.length);
 }
 
 /**
- * Attach search input and sortable column click listeners once (safe across retries).
+ * Attach search, filter, sort, and pagination listeners once (safe across retries).
  */
 function bindOrdersTableControls() {
   if (ordersControlsBound) return;
@@ -522,6 +597,27 @@ function bindOrdersTableControls() {
     ordersTableState.searchQuery = searchInput.value || '';
     searchInput.addEventListener('input', (event) => {
       ordersTableState.searchQuery = event.target.value;
+      ordersTableState.currentPage = 1;
+      renderFilteredOrdersRows();
+    });
+  }
+
+  const statusFilterEl = document.getElementById('orders-status-filter');
+  if (statusFilterEl) {
+    ordersTableState.statusFilter = statusFilterEl.value || 'all';
+    statusFilterEl.addEventListener('change', (event) => {
+      ordersTableState.statusFilter = event.target.value;
+      ordersTableState.currentPage = 1;
+      renderFilteredOrdersRows();
+    });
+  }
+
+  const categoryFilterEl = document.getElementById('orders-category-filter');
+  if (categoryFilterEl) {
+    ordersTableState.categoryFilter = categoryFilterEl.value || 'all';
+    categoryFilterEl.addEventListener('change', (event) => {
+      ordersTableState.categoryFilter = event.target.value;
+      ordersTableState.currentPage = 1;
       renderFilteredOrdersRows();
     });
   }
@@ -541,10 +637,26 @@ function bindOrdersTableControls() {
         ordersTableState.sortDirection = 'asc';
       }
 
+      ordersTableState.currentPage = 1;
       updateSortIndicators();
       renderFilteredOrdersRows();
     });
   });
+
+  // Use event delegation so pagination clicks stay bound across page re-renders
+  const paginationEl = document.getElementById('orders-pagination');
+  if (paginationEl) {
+    paginationEl.addEventListener('click', (event) => {
+      const button = event.target.closest('button[data-page]');
+      if (!button || button.disabled) return;
+
+      const targetPage = Number(button.dataset.page);
+      if (!Number.isInteger(targetPage) || targetPage === ordersTableState.currentPage) return;
+
+      ordersTableState.currentPage = targetPage;
+      renderFilteredOrdersRows();
+    });
+  }
 }
 
 /**

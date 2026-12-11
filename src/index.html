@@ -122,9 +122,22 @@
                     <div class="card">
                         <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-3">
                             <h4 class="mb-0">Recent Orders</h4>
-                            <!-- Live search toolbar container for the Recent Orders table -->
+                            <!-- Live search and filter toolbar for the Recent Orders table -->
                             <div id="orders-table-controls" class="d-flex flex-wrap align-items-center gap-2">
-                                <input type="search" id="orders-search-input" class="form-control form-control-sm" placeholder="Search orders..." aria-label="Search orders">
+                                <input type="search" id="orders-search-input" class="form-control form-control-sm w-auto" placeholder="Search orders..." aria-label="Search orders">
+                                <select id="orders-status-filter" class="form-select form-select-sm w-auto" aria-label="Filter orders by status">
+                                    <option value="all">All Statuses</option>
+                                    <option value="Completed">Completed</option>
+                                    <option value="Pending">Pending</option>
+                                    <option value="Cancelled">Cancelled</option>
+                                </select>
+                                <select id="orders-category-filter" class="form-select form-select-sm w-auto" aria-label="Filter orders by category">
+                                    <option value="all">All Categories</option>
+                                    <option value="Electronics">Electronics</option>
+                                    <option value="Apparel">Apparel</option>
+                                    <option value="Home &amp; Living">Home &amp; Living</option>
+                                    <option value="Accessories">Accessories</option>
+                                </select>
                             </div>
                         </div>
                         <div class="card-body">
@@ -144,6 +157,8 @@
                                     <tbody id="recent-orders-tbody"></tbody>
                                 </table>
                             </div>
+                            <!-- Pagination summary and buttons rendered by dashboard-data.js -->
+                            <div id="orders-pagination" class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3"></div>
                         </div>
                     </div>
                 </div>
