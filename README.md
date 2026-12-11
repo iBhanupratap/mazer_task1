@@ -3,7 +3,13 @@
 
 A customized, data-driven e-commerce sales and store administration dashboard built on **Mazer UI**, **Bootstrap 5**, **Vite**, and **ApexCharts**. All KPI metrics, charts, orders, products, user profile details, and notifications are loaded dynamically from a central JSON data source (`src/assets/static/data/data.json`) using vanilla ES6 JavaScript modules, with full Light and Dark mode support.
 
----
+
+
+<img width="1872" height="871" alt="dashboard1" src="https://github.com/user-attachments/assets/157052bb-c847-4b35-ad1c-79e304f75d44" />
+<img width="1892" height="857" alt="dashboard2" src="https://github.com/user-attachments/assets/0066db30-cced-4218-996a-9834968e196b" />
+<img width="416" height="472" alt="dash board 3" src="https://github.com/user-attachments/assets/e28204f2-439c-47cf-b1d8-6a5e986e9dcc" />
+<img width="1870" height="870" alt="dash board4" src="https://github.com/user-attachments/assets/ce444de0-0d77-4d91-bcce-915917ee778c" />
+
 
 ## Key Features
 
