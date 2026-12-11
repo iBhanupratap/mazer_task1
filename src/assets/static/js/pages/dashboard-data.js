@@ -1,5 +1,11 @@
-// Path to the static JSON file served by Vite from src/assets/static/
-const DATA_URL = '/assets/static/data/data.json';
+import {
+  createCurrencyFormatter,
+  escapeHtml,
+  loadStoreData,
+  startPageOnReady,
+} from '../helper/store-helpers.js';
+
+// Fallback avatar image when user.avatar is missing or fails to load
 const DEFAULT_USER_AVATAR = 'assets/static/images/faces/1.jpg';
 
 // Keep references to ApexCharts instances so retries and theme changes stay clean
@@ -37,43 +43,12 @@ const NOTIFICATION_STYLES = {
 };
 
 /**
- * Escape special HTML characters before interpolating strings into template literals.
- * @param {string|number} value - Raw text value.
- * @returns {string} HTML-safe text.
- */
-function escapeHtml(value) {
-  return String(value ?? '')
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;')
-    .replaceAll("'", '&#39;');
-}
-
-/**
- * Create a reusable currency formatter for a given ISO currency code.
- * @param {string} [currency='USD'] - ISO 4217 currency code from data.meta.
- * @returns {(value: number) => string} Formatter function.
- */
-function createCurrencyFormatter(currency = 'USD') {
-  const formatter = new Intl.NumberFormat('en-US', {
-    style: 'currency',
-    currency,
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 2,
-  });
-
-  return (value) => formatter.format(value);
-}
-
-/**
  * Return theme-aware colors for ApexCharts text, grid lines, card borders, and tooltips.
- * @returns {{ isDark: boolean, foreColor: string, gridColor: string, cardBg: string, tooltipTheme: string }}
+ * @returns {{ foreColor: string, gridColor: string, cardBg: string, tooltipTheme: string }}
  */
 function getChartThemeColors() {
   const isDark = document.documentElement.getAttribute('data-bs-theme') === 'dark';
   return {
-    isDark,
     foreColor: isDark ? '#c2c2d9' : '#607080',
     gridColor: isDark ? 'rgba(255, 255, 255, 0.1)' : '#e9ecef',
     cardBg: isDark ? '#1e1e2d' : '#ffffff',
@@ -131,37 +106,6 @@ function observeThemeForCharts() {
     attributes: true,
     attributeFilter: ['data-bs-theme'],
   });
-}
-
-/**
- * Show or hide the loading spinner banner.
- * @param {boolean} isLoading - True while the fetch request is in progress.
- */
-function setLoadingState(isLoading) {
-  const loadingEl = document.getElementById('dashboard-loading');
-  if (!loadingEl) return;
-
-  // Toggle Bootstrap display utilities so the banner takes zero space when hidden
-  loadingEl.classList.toggle('d-none', !isLoading);
-  loadingEl.classList.toggle('d-flex', isLoading);
-}
-
-/**
- * Show or hide the Bootstrap error alert banner.
- * @param {string} [message=''] - Error message to display; empty string hides the alert.
- */
-function setErrorState(message = '') {
-  const errorEl = document.getElementById('dashboard-error');
-  const errorMessageEl = document.getElementById('dashboard-error-message');
-  if (!errorEl) return;
-
-  const hasError = Boolean(message);
-  if (errorMessageEl && hasError) {
-    errorMessageEl.textContent = message;
-  }
-
-  errorEl.classList.toggle('d-none', !hasError);
-  errorEl.classList.toggle('d-flex', hasError);
 }
 
 /**
@@ -792,7 +736,6 @@ export function renderNotifications(notifications) {
  * @param {object} data - Parsed JSON data from data.json.
  */
 export function initDashboard(data) {
-  console.info('NovaCart dashboard data loaded successfully:', data);
   renderStatCards(data.stats, data.meta);
   renderMonthlyRevenueChart(data.monthlySales, data.meta);
   renderCategoryDonutChart(data.categories, data.meta);
@@ -807,28 +750,11 @@ export function initDashboard(data) {
  * @returns {Promise<object|null>} Parsed dashboard data object, or null if loading failed.
  */
 export async function loadDashboardData() {
-  // Reset any previous error and display the loading indicator before fetching
-  setErrorState('');
-  setLoadingState(true);
-
-  try {
-    const response = await fetch(DATA_URL);
-
-    // fetch() only rejects on network failures, so check HTTP status codes manually
-    if (!response.ok) {
-      throw new Error(`HTTP ${response.status} (${response.statusText || 'Request failed'})`);
-    }
-
-    const data = await response.json();
-    return data;
-  } catch (error) {
-    console.error('Failed to load dashboard data:', error);
-    setErrorState(`Could not load dashboard data: ${error.message}`);
-    return null;
-  } finally {
-    // Always hide the loading indicator whether the fetch succeeded or failed
-    setLoadingState(false);
-  }
+  return loadStoreData({
+    loadingId: 'dashboard-loading',
+    errorId: 'dashboard-error',
+    errorMessageId: 'dashboard-error-message',
+  });
 }
 
 /**
@@ -841,21 +767,5 @@ async function runDashboardLoader() {
   }
 }
 
-/**
- * Wire up the Retry button and start the initial data load.
- */
-function setupDashboardLoader() {
-  const retryBtn = document.getElementById('dashboard-retry-btn');
-  if (retryBtn) {
-    retryBtn.addEventListener('click', runDashboardLoader);
-  }
-
-  runDashboardLoader();
-}
-
-// Initialize once the HTML document has finished parsing
-if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', setupDashboardLoader);
-} else {
-  setupDashboardLoader();
-}
+// Wire up the Retry button and run the initial dashboard load once the DOM is ready
+startPageOnReady('dashboard-retry-btn', runDashboardLoader);
