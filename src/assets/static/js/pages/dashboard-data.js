@@ -6,6 +6,27 @@ let monthlyRevenueChart = null;
 let categoryDonutChart = null;
 let themeObserverStarted = false;
 
+// Map order statuses to Bootstrap / Mazer badge classes
+const ORDER_STATUS_BADGES = {
+  Completed: 'bg-light-success text-success',
+  Pending: 'bg-light-warning text-warning',
+  Cancelled: 'bg-light-danger text-danger',
+};
+
+/**
+ * Escape special HTML characters before interpolating strings into template literals.
+ * @param {string|number} value - Raw text value.
+ * @returns {string} HTML-safe text.
+ */
+function escapeHtml(value) {
+  return String(value ?? '')
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;');
+}
+
 /**
  * Create a reusable currency formatter for a given ISO currency code.
  * @param {string} [currency='USD'] - ISO 4217 currency code from data.meta.
@@ -364,8 +385,52 @@ export function renderCategoryDonutChart(categories, meta = {}) {
 }
 
 /**
+ * Render order rows into #recent-orders-tbody using ES6 template literals.
+ * @param {Array<object>} orders - Array of order objects from data.json.
+ * @param {object} [meta={}] - Optional `meta` object containing currency settings.
+ */
+export function renderRecentOrdersTable(orders, meta = {}) {
+  const tbodyEl = document.getElementById('recent-orders-tbody');
+  if (!tbodyEl) return;
+
+  if (!Array.isArray(orders) || orders.length === 0) {
+    tbodyEl.innerHTML = `
+      <tr>
+        <td colspan="7" class="text-center text-muted py-4">No orders found.</td>
+      </tr>
+    `;
+    return;
+  }
+
+  const formatCurrency = createCurrencyFormatter(meta?.currency || 'USD');
+
+  const rowsHtml = orders
+    .map((order) => {
+      const badgeClass = ORDER_STATUS_BADGES[order.status] || 'bg-light-secondary text-secondary';
+      const formattedAmount = typeof order.amount === 'number' ? formatCurrency(order.amount) : '--';
+
+      return `
+        <tr>
+          <td class="fw-semibold text-nowrap">${escapeHtml(order.id)}</td>
+          <td>${escapeHtml(order.customer)}</td>
+          <td>${escapeHtml(order.product)}</td>
+          <td>${escapeHtml(order.category)}</td>
+          <td class="fw-semibold text-nowrap">${escapeHtml(formattedAmount)}</td>
+          <td>
+            <span class="badge ${badgeClass}">${escapeHtml(order.status)}</span>
+          </td>
+          <td class="text-muted text-nowrap">${escapeHtml(order.date)}</td>
+        </tr>
+      `;
+    })
+    .join('');
+
+  tbodyEl.innerHTML = rowsHtml;
+}
+
+/**
  * Main coordinator function called after dashboard JSON data finishes loading.
- * Subsequent steps will populate remaining tables and widgets from this data object.
+ * Subsequent steps will populate remaining widgets from this data object.
  * @param {object} data - Parsed JSON data from data.json.
  */
 export function initDashboard(data) {
@@ -373,6 +438,7 @@ export function initDashboard(data) {
   renderStatCards(data.stats, data.meta);
   renderMonthlyRevenueChart(data.monthlySales, data.meta);
   renderCategoryDonutChart(data.categories, data.meta);
+  renderRecentOrdersTable(data.orders, data.meta);
 }
 
 /**

@@ -149,24 +149,15 @@ if (visitorsProfileEl) {
   )
   chartVisitorsProfile.render()
 }
-var chartEurope = new ApexCharts(
-  document.querySelector("#chart-europe"),
-  optionsEurope
-)
-var chartAmerica = new ApexCharts(
-  document.querySelector("#chart-america"),
-  optionsAmerica
-)
-var chartIndia = new ApexCharts(
-  document.querySelector("#chart-india"),
-  optionsIndia
-)
-var chartIndonesia = new ApexCharts(
-  document.querySelector("#chart-indonesia"),
-  optionsIndonesia
-)
-
-chartIndonesia.render()
-chartAmerica.render()
-chartIndia.render()
-chartEurope.render()
+// Only render the legacy regional sparkline charts if their containers still exist
+;[
+  ["#chart-europe", optionsEurope],
+  ["#chart-america", optionsAmerica],
+  ["#chart-india", optionsIndia],
+  ["#chart-indonesia", optionsIndonesia],
+].forEach(([selector, options]) => {
+  const el = document.querySelector(selector)
+  if (el) {
+    new ApexCharts(el, options).render()
+  }
+})
