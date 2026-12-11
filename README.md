@@ -33,6 +33,31 @@ A customized, data-driven e-commerce sales and store administration dashboard bu
 
 ---
 
+## Changes Made from Base Mazer Template
+
+- **Rebranding & Navigation:** Replaced the generic Mazer admin shell with **NovaCart**, streamlined `src/sidebar-items.json` to three focused e-commerce views (**Dashboard**, **Orders**, **Products**), and updated `src/layouts/master.html`, `src/layouts/sidebar.html`, and `src/partials/footer.html`.
+- **Visual Theme & Typography:** Customized `src/assets/scss/_variables.scss` and dark-mode overrides (`src/assets/scss/themes/dark/`) with an **Emerald Teal (`#0d9488`)** primary accent palette and **Plus Jakarta Sans** typography across cards, badges, tables, and charts.
+- **Static Demo Replacement with Dynamic Data:** Replaced hardcoded Mazer placeholder widgets on `src/index.html` and added two dedicated pages (`src/orders.html` and `src/products.html`) powered by a unified JSON dataset (`src/assets/static/data/data.json`).
+- **Modular ES6 JavaScript Layer:** Added `store-helpers.js`, `dashboard-data.js`, `orders-page.js`, and `products-page.js` to handle data fetching, filtering, sorting, pagination, chart rendering, and UI resilience.
+
+---
+
+## Application Logic & Data Flow
+
+1. **Centralized Data Fetching (`store-helpers.js`):**
+   - Each page calls `loadStoreData()`, which fetches `assets/static/data/data.json` asynchronously via `fetch` + `async/await` while showing a non-blocking loading spinner banner.
+   - If the request fails or returns invalid data, `showErrorAlert()` renders a Bootstrap `alert-danger` banner with a one-click **Retry** button that re-triggers the load pipeline without reloading the page.
+   - All dynamic text values are passed through `escapeHtml()` before DOM insertion, and monetary figures are formatted via `Intl.NumberFormat` (`en-US`, USD).
+
+2. **Interactive Filtering, Sorting & Pagination (`dashboard-data.js`, `orders-page.js`, `products-page.js`):**
+   - **State Pipeline:** Raw arrays (`orders` and `products`) are held in module state and processed through a deterministic pipeline: **Search Query Match** → **Dropdown Filters** (Status, Category, Stock Status) → **Column Sort** (`asc` / `desc` on ID, customer, amount, or date) → **Client-Side Pagination** (slicing the filtered array by page size and updating range counts).
+   - **Orders Summary Metrics:** `orders-page.js` dynamically computes total, completed, and pending order counts directly from the loaded `orders` array.
+
+3. **Real-Time Chart & Theme Synchronization (`dashboard-data.js`):**
+   - `Monthly Revenue & Profit` (area chart) and `Sales by Category` (donut chart) initialize with series and labels from `data.json`.
+   - A `MutationObserver` watches the `data-bs-theme` attribute on `<html>` (`light` vs. `dark`) and dynamically calls ApexCharts `updateOptions()` to keep axis labels, grid lines, legends, and tooltips readable in both themes.
+
+---
 ## Tech Stack
 
 - **Templating & Markup:** HTML5, [Nunjucks](https://mozilla.github.io/nunjucks/) (`vite-plugin-nunjucks`)
